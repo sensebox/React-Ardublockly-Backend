@@ -22,6 +22,7 @@ const User = require('../../models/user');
  * @apiParam {String} [title] name of the project
  * @apiParam {String} [description] further information about the project
  * @apiParam {String} [xml] XML-String of the blockly-content
+ * @apiParam {String[]} [boards] boards the project runs on (MCU, MCU:MINI, MCU-S2, MCU-EYE)
  *
  * @apiSuccess (Success 200) {String} message `Gallery is updated successfully.`
  * @apiSuccess (Success 200) {Object} gallery `{
@@ -52,6 +53,8 @@ const putGallery = async function(req, res){
         updatedGallery.title = req.body.title || oldGallery.title;
         updatedGallery.description = req.body.description || oldGallery.description;
         updatedGallery.xml = req.body.xml || oldGallery.xml;
+        var boards = Gallery.sanitizeBoards(req.body.boards);
+        if (boards) updatedGallery.boards = boards;
         var gallery = await Gallery.findOneAndUpdate({_id: oldGallery._id}, updatedGallery, {upsert: true, new: true});
         return res.status(200).send({
           message: 'Gallery is updated successfully.',
