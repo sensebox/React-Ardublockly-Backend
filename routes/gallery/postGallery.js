@@ -22,6 +22,7 @@ const User = require('../../models/user');
  * @apiParam {String} title name of the project
  * @apiParam {String} description further information about the project
  * @apiParam {String} xml XML-String of the blockly-content
+ * @apiParam {String[]} [boards] boards the project runs on (MCU, MCU:MINI, MCU-S2, MCU-EYE)
  *
  * @apiSuccess (Success 201) {String} message `Gallery is successfully created.`
  * @apiSuccess (Success 201) {Object} gallery `{
@@ -50,6 +51,7 @@ const postGallery = async function(req, res){
         description: req.body.description,
         xml: req.body.xml,
         creator: req.user.email,
+        boards: Gallery.sanitizeBoards(req.body.boards),
       };
       const gallery = new Gallery(body);
       const savedGallery = await gallery.save();
