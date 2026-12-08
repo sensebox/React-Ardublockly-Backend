@@ -25,6 +25,7 @@ const {
  * @apiSuccess (Success 200) {Object} classroom the updated classroom
  *
  * @apiError (On error) {Object} 400 `{"message": "Name must not be empty."}`
+ * @apiError (On error) {Object} 400 `{"message": "Closed must be a boolean."}`
  * @apiError (On error) {Object} 403 `{"message": "No permission for this classroom."}`
  * @apiError (On error) {Object} 404 `{"message": "Classroom not found."}`
  * @apiError (On error) {Object} 500 Complications during querying the database.
@@ -43,7 +44,12 @@ const putClassroom = async function (req, res) {
       classroom.name = name;
     }
     if (req.body.closed !== undefined) {
-      classroom.closed = Boolean(req.body.closed);
+      if (typeof req.body.closed !== "boolean") {
+        return res
+          .status(400)
+          .send({ message: "Closed must be a boolean." });
+      }
+      classroom.closed = req.body.closed;
     }
     const maxProjects = parseMaxProjectsPerStudent(
       req.body.maxProjectsPerStudent

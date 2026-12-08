@@ -33,6 +33,13 @@ const userAuthorization = async (req, res, next) => {
     // Token ist kein gültiges natives JWT → weiter mit openSenseMap
   }
 
+  // Classroom student tokens are never valid here. Reject them before the
+  // fallback so they are not forwarded to openSenseMap.
+  const unverified = jwt.decode(token);
+  if (unverified && unverified.type === "student") {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
   // 🔁 Fallback: openSenseMap-Auth (wie bisher)
   const options = {
     headers: {
