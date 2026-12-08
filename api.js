@@ -20,6 +20,12 @@ api.use(cors());
 api.set('views', path.join(__dirname, 'views'));
 api.set('view engine', 'jade');
 
+// classroom routes are reachable with anonymous student tokens, so they get a
+// much smaller body limit. Must be registered before the global parsers below:
+// body-parser skips bodies that were already parsed.
+api.use('/classroom', express.json({limit: '2mb'}));
+api.use('/classroom', express.urlencoded({limit: '2mb'}));
+
 // increase size limit for image upload
 api.use(express.urlencoded({limit: '50mb'}));
 api.use(express.json({limit: '50mb'}));
@@ -40,6 +46,7 @@ var galleryRouter = require('./routes/gallery/index');
 var projectRouter = require('./routes/project/index');
 var userRouter = require('./routes/user/index');
 var uploadRouter = require('./routes/upload/index');
+var classroomRouter = require('./routes/classroom/index');
 
 api.use('/tutorial', tutorialRouter);
 api.use('/share', shareRouter);
@@ -47,6 +54,7 @@ api.use('/gallery', galleryRouter);
 api.use('/project', projectRouter);
 api.use('/user', userRouter);
 api.use('/upload', uploadRouter);
+api.use('/classroom', classroomRouter);
 
 // catch 404 and forward to error handler
 api.use(function(req, res, next) {
