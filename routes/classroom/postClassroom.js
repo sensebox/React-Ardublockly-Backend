@@ -6,6 +6,7 @@ const Classroom = require("../../models/classroom");
 const { generateClassroomCode } = require("../../helper/classroomCode");
 const {
   prepareStudents,
+  parseMaxProjectsPerStudent,
   classroomResponse,
 } = require("../../helper/classroomHelpers");
 
@@ -19,9 +20,10 @@ const {
  *
  * @apiParam {String} name name of the classroom
  * @apiParam {String[]} [nicknames] nicknames of the students
+ * @apiParam {Number} [maxProjectsPerStudent] how many projects each student may create (1-100, default 10)
  *
  * @apiSuccess (Success 201) {String} message `Classroom is successfully created.`
- * @apiSuccess (Success 201) {Object} classroom `{"_id": "...", "name": "7b", "code": "K7MPQ2", "closed": false, "creator": "em@il.de", "students": [{"_id": "...", "nickname": "Fuchs"}], "createdAt": "...", "updatedAt": "..."}`
+ * @apiSuccess (Success 201) {Object} classroom `{"_id": "...", "name": "7b", "code": "K7MPQ2", "closed": false, "maxProjectsPerStudent": 10, "creator": "em@il.de", "students": [{"_id": "...", "nickname": "Fuchs"}], "createdAt": "...", "updatedAt": "..."}`
  *
  * @apiError (On error) {Object} 400 `{"message": "Name is required."}`
  * @apiError (On error) {Object} 409 `{"message": "Nicknames must be unique within a classroom.", "duplicates": ["Fuchs"]}`
@@ -32,6 +34,13 @@ const postClassroom = async function (req, res) {
     const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
     if (!name) {
       return res.status(400).send({ message: "Name is required." });
+    }
+    const maxProjects = parseMaxProjectsPerStudent(
+      req.body.maxProjectsPerStudent
+    );
+    if (maxProjects.error) {
+      const { status, ...body } = maxProjects.error;
+      return res.status(status).send(body);
     }
     const { students, error } = prepareStudents(req.body.nicknames || []);
     if (error) {
@@ -44,6 +53,9 @@ const postClassroom = async function (req, res) {
       creator: req.user.email,
       students,
     });
+    if (maxProjects.value !== undefined) {
+      classroom.maxProjectsPerStudent = maxProjects.value;
+    }
     const saved = await classroom.save();
     return res.status(201).send({
       message: "Classroom is successfully created.",

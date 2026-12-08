@@ -5,9 +5,31 @@
 const mongoose = require("mongoose");
 
 const Classroom = require("../models/classroom");
+const { MAX_PROJECTS_PER_STUDENT_LIMIT } = require("./classroomLimits");
 
 const MAX_NICKNAME_LENGTH = 30;
 const MAX_STUDENTS = 100;
+
+/**
+ * Validates maxProjectsPerStudent from a request body. Returns
+ * { value } (undefined if not given) or { error } as a response body for a 400.
+ */
+const parseMaxProjectsPerStudent = (raw) => {
+  if (raw === undefined) return {};
+  if (
+    !Number.isInteger(raw) ||
+    raw < 1 ||
+    raw > MAX_PROJECTS_PER_STUDENT_LIMIT
+  ) {
+    return {
+      error: {
+        status: 400,
+        message: `maxProjectsPerStudent must be an integer between 1 and ${MAX_PROJECTS_PER_STUDENT_LIMIT}.`,
+      },
+    };
+  }
+  return { value: raw };
+};
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -88,6 +110,7 @@ const classroomResponse = (classroom) => ({
   name: classroom.name,
   code: classroom.code,
   closed: classroom.closed,
+  maxProjectsPerStudent: classroom.maxProjectsPerStudent,
   creator: classroom.creator,
   students: classroom.students.map((s) => ({
     _id: s._id,
@@ -98,6 +121,7 @@ const classroomResponse = (classroom) => ({
 });
 
 module.exports = {
+  parseMaxProjectsPerStudent,
   isValidId,
   prepareStudents,
   findOwnedClassroom,

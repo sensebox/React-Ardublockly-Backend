@@ -4,6 +4,11 @@
 
 const mongoose = require("mongoose");
 
+const {
+  DEFAULT_MAX_PROJECTS_PER_STUDENT,
+  MAX_PROJECTS_PER_STUDENT_LIMIT,
+} = require("../helper/classroomLimits");
+
 const StudentSchema = new mongoose.Schema({
   nickname: {
     type: String,
@@ -43,6 +48,13 @@ const ClassroomSchema = new mongoose.Schema(
     closed: {
       type: Boolean,
       default: false,
+    },
+    // how many projects each student may create, chosen by the teacher
+    maxProjectsPerStudent: {
+      type: Number,
+      default: DEFAULT_MAX_PROJECTS_PER_STUDENT,
+      min: 1,
+      max: MAX_PROJECTS_PER_STUDENT_LIMIT,
     },
     students: {
       type: [StudentSchema],
