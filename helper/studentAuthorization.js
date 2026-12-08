@@ -25,8 +25,10 @@ const signStudentToken = (classroom, student) =>
 
 /**
  * Authorizes a student who joined a classroom. Checks on every request that
- * the classroom still exists, is open and still contains the student, so
- * removing a nickname or closing the classroom takes effect immediately.
+ * the classroom still exists and still contains the student, so removing a
+ * nickname or deleting the classroom takes effect immediately. Closing a
+ * classroom only blocks new joins (see joinClassroom), students who already
+ * joined keep full access to their projects.
  * Sets req.classroom and req.student.
  */
 const studentAuthorization = async (req, res, next) => {
@@ -55,9 +57,6 @@ const studentAuthorization = async (req, res, next) => {
     const student = classroom && classroom.students.id(decoded.studentId);
     if (!classroom || !student) {
       return res.status(401).json({ message: "Classroom membership not found." });
-    }
-    if (classroom.closed) {
-      return res.status(403).json({ message: "Classroom is closed." });
     }
     req.classroom = classroom;
     req.student = student;

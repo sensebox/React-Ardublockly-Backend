@@ -10,7 +10,7 @@ const {
 /**
  * @api {put} /classroom/:classroomId Update classroom
  * @apiName putClassroom
- * @apiDescription Rename a classroom or open/close it. Students can not join or save in a closed classroom.
+ * @apiDescription Rename a classroom or open/close it. New students can not join a closed classroom; students who already joined keep full access to their projects.
  * @apiGroup Classroom
  *
  * @apiHeader {String} Authorization allows to send a valid JSON Web Token along with this request with `Bearer` prefix.

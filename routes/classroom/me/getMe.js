@@ -18,7 +18,6 @@ const ClassroomProject = require("../../../models/classroomProject");
  * @apiSuccess (Success 200) {Object[]} projects `[{"_id": "...", "title": "Ampel", "xml": "<xml>...</xml>", "createdAt": "...", "updatedAt": "..."}]`
  *
  * @apiError (On error) {Object} 401 `{"message": "Classroom membership not found."}`
- * @apiError (On error) {Object} 403 `{"message": "Classroom is closed."}`
  * @apiError (On error) {Object} 500 Complications during querying the database.
  */
 const getMe = async function (req, res) {

@@ -38,7 +38,8 @@ const ClassroomSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    // closed classrooms can not be joined and students can not save
+    // closed classrooms can not be joined by new students; students who
+    // already joined keep full access
     closed: {
       type: Boolean,
       default: false,
